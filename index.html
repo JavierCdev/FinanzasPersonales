@@ -14,11 +14,20 @@
 
 <link
     rel="stylesheet"
-    href="css/styles.css?v=20261125-card-payments-layout-v1">
-<link rel="stylesheet" href="css/debts.css?v=20261125-calendar-current-month-v1">
+    href="css/styles.css?v=20261202-unified-theme-v1">
+<link rel="stylesheet" href="css/debts.css?v=20261202-unified-theme-v1">
 </head>
 
 <body>
+
+<!--
+    Mapa de la página
+    1. Acceso y navegación
+    2. Dashboard y movimientos
+    3. Cuentas, tarjetas y presupuestos
+    4. Deudas y calendario de pagos
+    5. Reportes y configuración
+-->
 
 <!-- ========================================
      LOGIN
@@ -2185,80 +2194,146 @@
 
 
 
-<!-- MÓDULO DEUDAS -->
+<!-- MÓDULO DEUDAS: resumen, vencimientos, calendario y formularios. -->
 <section id="deudas" class="page-section debts-section">
- <div class="section-header debts-section-header">
-  <div><h2>Control de deudas</h2><p>Administra tus préstamos y financiamientos, y mantén sus pagos bajo control.</p></div>
-  <button type="button" class="primary-button" id="debtNewButton">+ Nueva deuda</button>
- </div>
- <div class="debts-summary-grid">
-  <article class="debt-summary-card"><span>Deuda pendiente</span><strong id="debtsTotalBalance">Q 0.00</strong><small>Saldo total por pagar</small></article>
-  <article class="debt-summary-card"><span>Pagos mensuales</span><strong id="debtsMonthlyPayments">Q 0.00</strong><small>Compromisos equivalentes al mes</small></article>
-  <article class="debt-summary-card"><span>Obligaciones activas</span><strong id="debtsActiveCount">0</strong><small>Obligaciones registradas</small></article>
-  <article class="debt-summary-card"><span>Pagado este mes</span><strong id="debtsPaidThisMonth">Q 0.00</strong><small>Abonos registrados</small></article>
- </div>
- <div class="debts-toolbar"><div><h3>Préstamos y financiamientos</h3><p>Consulta saldos, cuotas y próximos vencimientos.</p></div>
-  <div class="debts-filters"><input id="debtsSearch" type="search" placeholder="Buscar deuda o institución" aria-label="Buscar deuda o institución">
-   <div class="custom-select-shell"><select id="debtsStatusFilter" aria-label="Filtrar por estado"><option value="all">Todos los estados</option><option value="active">Activas</option><option value="overdue">Atrasadas</option><option value="paid">Pagadas</option></select></div>
-   <div class="custom-select-shell"><select id="debtsTypeFilter" aria-label="Filtrar por tipo"><option value="all">Todos los tipos</option><option value="loan">Préstamos</option><option value="financing">Financiamientos</option></select></div>
-  </div>
- </div>
- <div id="debtsList" class="debts-empty-state"><div class="debts-empty-icon">₲</div><h3>Aún no tienes préstamos o financiamientos</h3><p>Registra una obligación para comenzar a controlar sus cuotas y pagos. Tus tarjetas se administran desde Cuentas.</p><button type="button" class="primary-button" id="debtEmptyNewButton">Registrar primera deuda</button></div>
- <div class="debts-secondary-grid debts-dashboard-redesign">
-  <section class="panel debts-upcoming-panel">
-   <div class="debts-panel-scenery" aria-hidden="true"></div>
-   <div class="panel-header debts-visual-header">
-    <span class="debts-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"/><circle cx="16.5" cy="16.5" r="3.25"/><path d="M16.5 14.8v1.9l1.2.7"/></svg></span>
-    <div class="debts-panel-heading"><h3>Próximos vencimientos</h3><p>Pagos que se acercan o están vencidos.</p></div>
-    <button type="button" class="text-button debts-panel-action" data-debts-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2M8 17h2M14 13h2"/></svg> Ver calendario</button>
-   </div>
-   <div id="debtsUpcomingList" class="debts-inline-empty">No hay vencimientos programados.</div>
-  </section>
-  <section class="panel debts-calendar-panel">
-   <div class="panel-header debts-visual-header">
-    <span class="debts-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2M14 13h2M8 17h2M14 17h2"/></svg></span>
-    <div class="debts-panel-heading"><h3>Calendario de pagos</h3><p>Organiza tus próximos compromisos.</p></div>
-    <button type="button" class="text-button debts-panel-action" data-debts-view="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg> Abrir calendario</button>
-   </div>
-   <div class="debts-calendar-preview">
-    <div class="debts-calendar-inner">
-     <div class="debt-calendar-heading"><button type="button" class="debt-calendar-nav" id="debtsCalendarPrev" aria-label="Mes anterior">‹</button><strong id="debtsCalendarMonth">Calendario de pagos</strong><button type="button" class="debt-calendar-nav" id="debtsCalendarNext" aria-label="Mes siguiente">›</button></div>
-     <div id="debtsCalendarGrid" class="debts-calendar-grid"></div>
-     <div class="debt-calendar-selection">Seleccioná un día para consultar sus vencimientos.</div>
-     <p id="debtsCalendarEmpty">Seleccioná un día para consultar sus vencimientos.</p>
+    <!-- Encabezado y saldos generales. -->
+    <div class="section-header debts-section-header">
+        <div>
+            <h2>Control de deudas</h2>
+            <p>Administra tus préstamos y financiamientos, y mantén sus pagos bajo control.</p>
+        </div>
+        <button type="button" class="primary-button" id="debtNewButton">+ Nueva deuda</button>
     </div>
-   </div>
-   <div class="debts-calendar-legend" aria-label="Leyenda del calendario"><span><i class="is-selected"></i> Seleccionado</span><span><i class="is-due"></i> Con vencimiento</span><span><i class="is-soon"></i> Próximo a vencer</span><span><i class="is-overdue"></i> Vencido</span></div>
-  </section>
- </div>
- <div class="panel debts-form-panel" id="debtFormPanel" hidden>
-  <div class="panel-header"><div><h3 id="debtFormTitle">Nueva deuda</h3><p>Completa la información de la obligación.</p></div><button type="button" id="debtFormClose" aria-label="Cerrar formulario">×</button></div>
-  <form id="debtForm"><div class="form-grid">
-   <div class="form-group"><label for="debtType">Tipo de deuda</label><select id="debtType"><option value="loan">Préstamo</option><option value="financing">Financiamiento</option></select></div>
-   <div class="form-group" id="debtCardField" hidden><label for="debtCreditCard">Tarjeta registrada</label><select id="debtCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
-   <div class="form-group" id="debtNameField"><label for="debtName">Nombre de la deuda</label><input id="debtName" maxlength="120" placeholder="Ej. Préstamo personal"></div>
-   <div class="form-group" id="debtInstitutionField"><label for="debtInstitution">Institución o comercio</label><input id="debtInstitution" maxlength="120" placeholder="Nombre de la entidad"></div>
-   <div class="form-group"><label for="debtCurrency">Moneda</label><select id="debtCurrency"><option value="GTQ">GTQ · Quetzales</option><option value="USD">USD · Dólares</option></select></div>
-   <div class="form-group" id="debtOriginalAmountField"><label for="debtOriginalAmount">Monto original</label><input id="debtOriginalAmount" type="number" min=".01" step=".01"></div>
-   <div class="form-group" id="debtInitialBalanceField"><label for="debtInitialBalance">Saldo inicial pendiente</label><input id="debtInitialBalance" type="number" min=".01" step=".01"></div>
-   <div class="form-group" id="debtInterestField"><label for="debtInterestRate">Tasa de interés anual (%)</label><input id="debtInterestRate" type="number" min="0" max="1000" step=".01"></div>
-   <div class="form-group" id="debtInstallmentField"><label for="debtInstallment">Cuota establecida</label><input id="debtInstallment" type="number" min="0" step=".01"></div>
-   <div class="form-group" id="debtFrequencyField"><label for="debtFrequency">Periodicidad</label><select id="debtFrequency"><option value="weekly">Semanal</option><option value="biweekly">Quincenal</option><option value="monthly" selected>Mensual</option></select></div>
-   <div class="form-group"><label for="debtDefaultPaymentMethod">Método habitual de pago</label><select id="debtDefaultPaymentMethod"><option value="cash">Efectivo / cuenta bancaria</option><option value="card">Tarjeta de crédito</option></select></div>
-   <div class="form-group" id="debtDefaultCardField" hidden><label for="debtDefaultCreditCard">Tarjeta habitual</label><select id="debtDefaultCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
-   <div class="form-group debts-form-full" id="debtFinancingCardToggleField" hidden><label class="debt-link-card-option"><input type="checkbox" id="debtLinkCreditCard"> Vincular este financiamiento a una tarjeta de crédito</label><small>Se registrará una sola vez el monto original como compra en la tarjeta seleccionada.</small></div>
-   <div class="form-group" id="debtExpenseCategoryField"><label for="debtExpenseCategory">Categoría del gasto inicial</label><select id="debtExpenseCategory" required><option value="">Selecciona una categoría</option></select><small>El monto original de la deuda se registrará en Gastos al guardar.</small></div>
-   <div class="form-group" id="debtExpenseRateField" hidden><label for="debtExpenseExchangeRate">Tipo de cambio (GTQ por USD)</label><input id="debtExpenseExchangeRate" type="number" min=".0001" step=".0001" value="1"></div>
-   <div class="form-group" id="debtFinancingCardField" hidden><label for="debtFinancingCreditCard">Tarjeta donde se realizó la compra</label><select id="debtFinancingCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
-   <div class="form-group" id="debtFinancingCategoryField" hidden><label for="debtFinancingCategory">Categoría del gasto</label><select id="debtFinancingCategory"><option value="">Selecciona una categoría</option></select></div>
-   <div class="form-group" id="debtFinancingRateField" hidden><label for="debtFinancingExchangeRate">Tipo de cambio (GTQ por USD)</label><input id="debtFinancingExchangeRate" type="number" min=".0001" step=".0001" value="1"></div>
-   <div class="form-group"><label for="debtStartDate">Fecha de inicio</label><input id="debtStartDate" type="date"></div>
-   <div class="form-group"><label for="debtFirstPaymentDate">Fecha del primer pago</label><input id="debtFirstPaymentDate" type="date"></div>
-   <div class="form-group"><label for="debtEndDate">Fecha de finalización (opcional)</label><input id="debtEndDate" type="date"></div>
-   <div class="form-group debts-form-full"><label for="debtNotes">Notas</label><textarea id="debtNotes" rows="3" maxlength="1000"></textarea></div>
-  </div><div class="debts-form-actions"><button type="button" class="secondary-button" id="debtFormCancel">Cancelar</button><button type="submit" class="primary-button">Guardar deuda</button></div><p id="debtFormNotice" class="debts-form-notice" role="status">El guardado se habilitará después de verificar el esquema y las políticas de Supabase.</p></form>
- </div>
-<div id="debtPaymentPanel" class="debt-payment-overlay" hidden></div>
+
+    <div class="debts-summary-grid">
+        <article class="debt-summary-card"><span>Deuda pendiente</span><strong id="debtsTotalBalance">Q 0.00</strong><small>Saldo total por pagar</small></article>
+        <article class="debt-summary-card"><span>Pagos mensuales</span><strong id="debtsMonthlyPayments">Q 0.00</strong><small>Compromisos equivalentes al mes</small></article>
+        <article class="debt-summary-card"><span>Obligaciones activas</span><strong id="debtsActiveCount">0</strong><small>Obligaciones registradas</small></article>
+        <article class="debt-summary-card"><span>Pagado este mes</span><strong id="debtsPaidThisMonth">Q 0.00</strong><small>Abonos registrados</small></article>
+    </div>
+
+    <!-- Búsqueda, filtros y lista de obligaciones. -->
+    <div class="debts-toolbar">
+        <div>
+            <h3>Préstamos y financiamientos</h3>
+            <p>Consulta saldos, cuotas y próximos vencimientos.</p>
+        </div>
+        <div class="debts-filters">
+            <input id="debtsSearch" type="search" placeholder="Buscar deuda o institución" aria-label="Buscar deuda o institución">
+            <div class="custom-select-shell">
+                <select id="debtsStatusFilter" aria-label="Filtrar por estado">
+                    <option value="all">Todos los estados</option>
+                    <option value="active">Activas</option>
+                    <option value="overdue">Atrasadas</option>
+                    <option value="paid">Pagadas</option>
+                </select>
+            </div>
+            <div class="custom-select-shell">
+                <select id="debtsTypeFilter" aria-label="Filtrar por tipo">
+                    <option value="all">Todos los tipos</option>
+                    <option value="loan">Préstamos</option>
+                    <option value="financing">Financiamientos</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div id="debtsList" class="debts-empty-state">
+        <div class="debts-empty-icon">₲</div>
+        <h3>Aún no tienes préstamos o financiamientos</h3>
+        <p>Registra una obligación para comenzar a controlar sus cuotas y pagos. Tus tarjetas se administran desde Cuentas.</p>
+        <button type="button" class="primary-button" id="debtEmptyNewButton">Registrar primera deuda</button>
+    </div>
+
+    <!-- Próximos vencimientos y calendario interactivo. -->
+    <div class="debts-secondary-grid debts-dashboard-redesign">
+        <section class="panel debts-upcoming-panel">
+            <div class="debts-panel-scenery" aria-hidden="true"></div>
+            <div class="panel-header debts-visual-header">
+                <span class="debts-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17"/><circle cx="16.5" cy="16.5" r="3.25"/><path d="M16.5 14.8v1.9l1.2.7"/></svg></span>
+                <div class="debts-panel-heading">
+                    <h3>Próximos vencimientos</h3>
+                    <p>Pagos que se acercan o están vencidos.</p>
+                </div>
+                <button type="button" class="text-button debts-panel-action" data-debts-view="calendar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2M8 17h2M14 13h2"/></svg>
+                    Ver calendario
+                </button>
+            </div>
+            <div id="debtsUpcomingList" class="debts-inline-empty">No hay vencimientos programados.</div>
+        </section>
+
+        <section class="panel debts-calendar-panel">
+            <div class="panel-header debts-visual-header">
+                <span class="debts-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2M14 13h2M8 17h2M14 17h2"/></svg></span>
+                <div class="debts-panel-heading">
+                    <h3>Calendario de pagos</h3>
+                    <p>Organiza tus próximos compromisos.</p>
+                </div>
+                <button type="button" class="text-button debts-panel-action" data-debts-view="calendar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
+                    Abrir calendario
+                </button>
+            </div>
+            <div class="debts-calendar-preview">
+                <div class="debts-calendar-inner">
+                    <div class="debt-calendar-heading">
+                        <button type="button" class="debt-calendar-nav" id="debtsCalendarPrev" aria-label="Mes anterior">‹</button>
+                        <strong id="debtsCalendarMonth">Calendario de pagos</strong>
+                        <button type="button" class="debt-calendar-nav" id="debtsCalendarNext" aria-label="Mes siguiente">›</button>
+                    </div>
+                    <div id="debtsCalendarGrid" class="debts-calendar-grid"></div>
+                    <div class="debt-calendar-selection">Seleccioná un día para consultar sus vencimientos.</div>
+                    <p id="debtsCalendarEmpty">Seleccioná un día para consultar sus vencimientos.</p>
+                </div>
+            </div>
+            <div class="debts-calendar-legend" aria-label="Leyenda del calendario">
+                <span><i class="is-selected"></i> Seleccionado</span>
+                <span><i class="is-due"></i> Con vencimiento</span>
+                <span><i class="is-soon"></i> Próximo a vencer</span>
+                <span><i class="is-overdue"></i> Vencido</span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Formularios de deuda y registro de pagos. -->
+    <div class="panel debts-form-panel" id="debtFormPanel" hidden>
+        <div class="panel-header">
+            <div><h3 id="debtFormTitle">Nueva deuda</h3><p>Completa la información de la obligación.</p></div>
+            <button type="button" id="debtFormClose" aria-label="Cerrar formulario">×</button>
+        </div>
+        <form id="debtForm">
+            <div class="form-grid">
+                <div class="form-group"><label for="debtType">Tipo de deuda</label><select id="debtType"><option value="loan">Préstamo</option><option value="financing">Financiamiento</option></select></div>
+                <div class="form-group" id="debtCardField" hidden><label for="debtCreditCard">Tarjeta registrada</label><select id="debtCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
+                <div class="form-group" id="debtNameField"><label for="debtName">Nombre de la deuda</label><input id="debtName" maxlength="120" placeholder="Ej. Préstamo personal"></div>
+                <div class="form-group" id="debtInstitutionField"><label for="debtInstitution">Institución o comercio</label><input id="debtInstitution" maxlength="120" placeholder="Nombre de la entidad"></div>
+                <div class="form-group"><label for="debtCurrency">Moneda</label><select id="debtCurrency"><option value="GTQ">GTQ · Quetzales</option><option value="USD">USD · Dólares</option></select></div>
+                <div class="form-group" id="debtOriginalAmountField"><label for="debtOriginalAmount">Monto original</label><input id="debtOriginalAmount" type="number" min=".01" step=".01"></div>
+                <div class="form-group" id="debtInitialBalanceField"><label for="debtInitialBalance">Saldo inicial pendiente</label><input id="debtInitialBalance" type="number" min=".01" step=".01"></div>
+                <div class="form-group" id="debtInterestField"><label for="debtInterestRate">Tasa de interés anual (%)</label><input id="debtInterestRate" type="number" min="0" max="1000" step=".01"></div>
+                <div class="form-group" id="debtInstallmentField"><label for="debtInstallment">Cuota establecida</label><input id="debtInstallment" type="number" min="0" step=".01"></div>
+                <div class="form-group" id="debtFrequencyField"><label for="debtFrequency">Periodicidad</label><select id="debtFrequency"><option value="weekly">Semanal</option><option value="biweekly">Quincenal</option><option value="monthly" selected>Mensual</option></select></div>
+                <div class="form-group"><label for="debtDefaultPaymentMethod">Método habitual de pago</label><select id="debtDefaultPaymentMethod"><option value="cash">Efectivo / cuenta bancaria</option><option value="card">Tarjeta de crédito</option></select></div>
+                <div class="form-group" id="debtDefaultCardField" hidden><label for="debtDefaultCreditCard">Tarjeta habitual</label><select id="debtDefaultCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
+                <div class="form-group debts-form-full" id="debtFinancingCardToggleField" hidden><label class="debt-link-card-option"><input type="checkbox" id="debtLinkCreditCard"> Vincular este financiamiento a una tarjeta de crédito</label><small>Se registrará una sola vez el monto original como compra en la tarjeta seleccionada.</small></div>
+                <div class="form-group" id="debtExpenseCategoryField"><label for="debtExpenseCategory">Categoría del gasto inicial</label><select id="debtExpenseCategory" required><option value="">Selecciona una categoría</option></select><small>El monto original de la deuda se registrará en Gastos al guardar.</small></div>
+                <div class="form-group" id="debtExpenseRateField" hidden><label for="debtExpenseExchangeRate">Tipo de cambio (GTQ por USD)</label><input id="debtExpenseExchangeRate" type="number" min=".0001" step=".0001" value="1"></div>
+                <div class="form-group" id="debtFinancingCardField" hidden><label for="debtFinancingCreditCard">Tarjeta donde se realizó la compra</label><select id="debtFinancingCreditCard"><option value="">Selecciona una tarjeta</option></select></div>
+                <div class="form-group" id="debtFinancingCategoryField" hidden><label for="debtFinancingCategory">Categoría del gasto</label><select id="debtFinancingCategory"><option value="">Selecciona una categoría</option></select></div>
+                <div class="form-group" id="debtFinancingRateField" hidden><label for="debtFinancingExchangeRate">Tipo de cambio (GTQ por USD)</label><input id="debtFinancingExchangeRate" type="number" min=".0001" step=".0001" value="1"></div>
+                <div class="form-group"><label for="debtStartDate">Fecha de inicio</label><input id="debtStartDate" type="date"></div>
+                <div class="form-group"><label for="debtFirstPaymentDate">Fecha del primer pago</label><input id="debtFirstPaymentDate" type="date"></div>
+                <div class="form-group"><label for="debtEndDate">Fecha de finalización (opcional)</label><input id="debtEndDate" type="date"></div>
+                <div class="form-group debts-form-full"><label for="debtNotes">Notas</label><textarea id="debtNotes" rows="3" maxlength="1000"></textarea></div>
+            </div>
+            <div class="debts-form-actions">
+                <button type="button" class="secondary-button" id="debtFormCancel">Cancelar</button>
+                <button type="submit" class="primary-button">Guardar deuda</button>
+            </div>
+            <p id="debtFormNotice" class="debts-form-notice" role="status">El guardado se habilitará después de verificar el esquema y las políticas de Supabase.</p>
+        </form>
+    </div>
+    <div id="debtPaymentPanel" class="debt-payment-overlay" hidden></div>
 </section>
 
 <!-- ========================================

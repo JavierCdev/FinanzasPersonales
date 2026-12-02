@@ -36,6 +36,15 @@ const escape = input => String(input ?? "").replace(/[&<>"']/g, char => ({
   "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
 }[char]));
 
+// Reutiliza la regla común de gastos programados de la aplicación.
+function getScheduledExpensesForDebt(debtId) {
+  const allExpenses = typeof expenses === "undefined" ? [] : expenses;
+  return allExpenses.filter(item =>
+    isScheduledExpense(item) && String(item.debtId) === String(debtId)
+  );
+}
+
+// FORMULARIO: campos dinámicos, selectores y datos habituales de pago.
 function setNotice(message, isError = false) {
   notice.textContent = message;
   notice.dataset.state = isError ? "error" : "success";
@@ -282,6 +291,7 @@ function toggleDefaultPaymentFields() {
   byId("debtDefaultCreditCard").required = byCard;
 }
 
+// FECHAS Y SALDOS: proyecta el próximo vencimiento y el saldo de tarjetas.
 function addFrequency(dateString, frequency, count = 1) {
   if (!dateString) return null;
   const date = new Date(`${dateString}T12:00:00`);
@@ -324,6 +334,7 @@ function getCardBalances() {
   });
 }
 
+// CALENDARIO: reúne vencimientos y dibuja la vista mensual interactiva.
 let calendarMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 let calendarEvents = [];
 
@@ -536,6 +547,7 @@ function openDebtCalendar() {
 }
 
 
+// PRÓXIMOS VENCIMIENTOS: iconos, filas y resumen del calendario.
 const UP_ICON_PATHS = {
   calendar: '<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
@@ -638,6 +650,7 @@ function renderUpcomingList(items, todayKey) {
     </div>`;
 }
 
+// VISTA DE DEUDAS: combina obligaciones, tarjetas y próximos pagos.
 function render() {
   // Las tarjetas se administran en Cuentas. Aquí solo se muestran préstamos
   // y financiamientos; sus fechas de pago siguen integradas al calendario.
@@ -749,6 +762,7 @@ function render() {
   renderDebtCalendar(visibleDueItems);
 }
 
+// CARGA: consulta deudas y pagos desde Supabase.
 async function loadDebts() {
   if (loading) return;
   loading = true;
@@ -775,6 +789,7 @@ async function loadDebts() {
   }
 }
 
+// SELECTOR DE FECHA: calendario compartido por formularios de pagos.
 function mountDebtDatePicker(inputId, { min = "", max = "" } = {}) {
   const input = byId(inputId);
   if (!input || input.dataset.customDatePicker === "true") return;
@@ -891,6 +906,7 @@ function mountDebtDatePicker(inputId, { min = "", max = "" } = {}) {
   paint();
 }
 
+// HISTORIAL: registra abonos previos sin crear un gasto nuevo.
 function openHistoricalPaymentForm(debtId) {
   const debt = debts.find(item => String(item.id) === String(debtId));
   if (!debt) return;
@@ -965,12 +981,11 @@ function openHistoricalPaymentForm(debtId) {
   });
 }
 
+// PAGO ACTUAL: liquida una cuota programada desde el gasto vinculado.
 function openPaymentForm(debtId) {
   const debt = debts.find(item => String(item.id) === String(debtId));
   if (!debt) return;
-  const scheduledExpenses = (typeof expenses !== "undefined" ? expenses : []).filter(item =>
-    (item.status === "scheduled" || item.paymentMethod === "scheduled") && String(item.debtId) === String(debt.id)
-  );
+  const scheduledExpenses = getScheduledExpensesForDebt(debt.id);
   const categoriesList = (typeof categories !== "undefined" ? categories.expense : []).filter(item => item.active !== false);
   const accountsList = (typeof bankAccounts !== "undefined" ? bankAccounts : []).filter(item => item.isActive && item.currency === debt.currency);
   const availableCards = (typeof creditCards !== "undefined" ? creditCards : []).filter(item => item.active !== false);
@@ -1140,6 +1155,7 @@ function openPaymentForm(debtId) {
     }
   });
 }
+// GUARDADO Y EDICIÓN: valida el formulario antes de escribir en Supabase.
 function valueFrom(id) { return byId(id)?.value?.trim() || ""; }
 
 async function saveDebt(event) {
@@ -1290,10 +1306,7 @@ async function deleteDebt(debtId, button) {
   const debt = debts.find(item => String(item.id) === String(debtId));
   if (!debt) return;
   const relatedPayments = debtPayments.filter(item => String(item.debt_id) === String(debtId)).length;
-  const relatedScheduledExpenses = (typeof expenses !== "undefined" ? expenses : []).filter(item =>
-    (item.status === "scheduled" || item.paymentMethod === "scheduled") &&
-    String(item.debtId) === String(debtId)
-  ).length;
+  const relatedScheduledExpenses = getScheduledExpensesForDebt(debtId).length;
   const relatedItems = [];
   if (relatedPayments) relatedItems.push(`${relatedPayments} pago(s) y sus gastos asociados`);
   if (relatedScheduledExpenses) relatedItems.push(`${relatedScheduledExpenses} cuota(s) programada(s)`);

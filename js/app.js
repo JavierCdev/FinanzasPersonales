@@ -2,6 +2,8 @@
 // FINANZAS PERSONALES
 // app.js
 // ============================================================
+// Mapa: conexión y sesión, navegación, categorías, cuentas, ingresos,
+// presupuestos, gastos, dashboard, gastos fijos, reportes e inicio.
 
 
 // ============================================================
@@ -3914,7 +3916,7 @@ document.addEventListener(
 );
 
 // ============================================================
-// 13. PRESUPUESTOS
+// 14. PRESUPUESTOS
 // ============================================================
 let budgets = [];
 
@@ -5434,7 +5436,7 @@ populateBudgetCategories();
 renderBudgetTable();
 
 // ============================================================
-// 14. GASTOS
+// 15. GASTOS
 // ============================================================
 
 let expenses = [];
@@ -7252,7 +7254,7 @@ document.addEventListener("click", async event => {
 
 
 // ============================================================
-// 14. DASHBOARD
+// 16. DASHBOARD
 // ============================================================
 
 const dashboardYear =
@@ -9868,7 +9870,7 @@ initializePeriodPicker("month", "monthPickerButton", "monthPickerValue", "monthP
 initializePeriodPicker("year", "yearPickerButton", "yearPickerValue", "yearPickerOptions");
 
 // ============================================================
-// 13. GASTOS FIJOS
+// 17. GASTOS FIJOS
 // ============================================================
 
 let fixedExpenses = [];
@@ -11969,7 +11971,7 @@ populateFixedExpenseCategories();
 renderFixedExpenseTable();
 
 // ============================================================
-// 13. REPORTES
+// 18. REPORTES
 // ============================================================
 
 const reportIncome =
@@ -12987,7 +12989,7 @@ function updateReports() {
 updateReports();
 
 // ============================================================
-// 14. UTILIDADES
+// 19. UTILIDADES
 // ============================================================
 
 function formatCurrency(
@@ -13601,7 +13603,7 @@ function bindAccordion({
 
 
 // ============================================================
-// 15. INICIALIZACIÓN
+// 20. INICIALIZACIÓN
 // ============================================================
 
 let appDataInitializedForUserId = null;
