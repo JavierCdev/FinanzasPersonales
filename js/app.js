@@ -4021,6 +4021,99 @@ function populateBudgetYearOptions() {
         : String(currentYear);
 }
 
+// Copia al mes actual los límites del mes más reciente, sin reescribir historial.
+const processedBudgetRolloverPeriods = new Set();
+
+function budgetRolloverStorageKey(userId, month) {
+    return `finanzas:budget-rollover:v1:${userId}:${month}`;
+}
+
+function hasProcessedBudgetRollover(userId, month) {
+    const key = budgetRolloverStorageKey(userId, month);
+    if (processedBudgetRolloverPeriods.has(key)) return true;
+
+    try {
+        if (localStorage.getItem(key) === "1") {
+            processedBudgetRolloverPeriods.add(key);
+            return true;
+        }
+    } catch (error) {
+        // La sesión en memoria evita reintentos aunque el navegador bloquee localStorage.
+    }
+
+    return false;
+}
+
+function markBudgetRolloverProcessed(userId, month) {
+    const key = budgetRolloverStorageKey(userId, month);
+    processedBudgetRolloverPeriods.add(key);
+    try {
+        localStorage.setItem(key, "1");
+    } catch (error) {
+        // El conjunto en memoria cubre el resto de esta sesión.
+    }
+}
+
+async function carryForwardBudgetsToCurrentMonth(user) {
+    const today = new Date();
+    const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
+
+    if (hasProcessedBudgetRollover(user.id, currentMonth)) return;
+
+    // Si ya hay un presupuesto en el mes actual, se respeta como una configuración manual.
+    if (budgets.some(budget => budget.month === currentMonth)) {
+        markBudgetRolloverProcessed(user.id, currentMonth);
+        return;
+    }
+
+    const priorMonths = budgets
+        .map(budget => budget.month)
+        .filter(month => month && month < currentMonth)
+        .sort();
+    const sourceMonth = priorMonths[priorMonths.length - 1];
+    if (!sourceMonth) return;
+
+    // Usa el último valor guardado si el historial tiene duplicados para una categoría.
+    const sourceByCategory = new Map();
+    budgets
+        .filter(budget => budget.month === sourceMonth && budget.categoryId)
+        .sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")))
+        .forEach(budget => sourceByCategory.set(String(budget.categoryId), budget));
+
+    const now = new Date().toISOString();
+    const rows = [...sourceByCategory.values()].map(budget => ({
+        id: `budget-auto-${user.id}-${currentMonth}-${budget.categoryId}`,
+        user_id: user.id,
+        month: `${currentMonth}-01`,
+        category_id: budget.categoryId,
+        category_name: budget.categoryName,
+        amount: Number(budget.amount),
+        created_at: now,
+        updated_at: now
+    }));
+
+    if (!rows.length) return;
+
+    const { data, error } = await supabaseClient
+        .from("presupuestos")
+        .upsert(rows)
+        .select(`id, month, category_id, category_name, amount, created_at, updated_at`);
+
+    if (error) throw error;
+
+    budgets.push(...(data || []).map(budget => ({
+        id: budget.id,
+        month: String(budget.month).substring(0, 7),
+        categoryId: budget.category_id,
+        categoryName: budget.category_name,
+        amount: Number(budget.amount),
+        createdAt: budget.created_at,
+        updatedAt: budget.updated_at
+    })));
+
+    markBudgetRolloverProcessed(user.id, currentMonth);
+}
+
 
 // ------------------------------------------------------------
 // GUARDAR PRESUPUESTOS
@@ -4119,6 +4212,7 @@ async function initializeBudgets() {
                 })
             );
 
+        await carryForwardBudgetsToCurrentMonth(user);
         renderBudgetTable();
 
 
@@ -13637,14 +13731,15 @@ async function initializeAppData() {
         populateCardPaymentAccountOptions();
         populateCardPaymentStatementOptions();
 
+        // Espera a que el presupuesto del mes quede cargado antes de calcular dashboard y reportes.
+        await budgetsLoad;
+        renderBudgetTable();
+
         renderExpenseTable();
         renderIncomeTable();
         renderAccounts();
         updateDashboard();
         updateReports();
-
-        await budgetsLoad;
-        renderBudgetTable();
         if (categoriesReady) appDataInitializedForUserId = user.id;
         window.dispatchEvent(new CustomEvent("finanzas:data-ready"));
         return true;
