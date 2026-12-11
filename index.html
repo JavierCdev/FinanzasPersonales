@@ -14,7 +14,7 @@
 
 <link
     rel="stylesheet"
-    href="css/styles.css?v=20261211-settings-header-v1">
+    href="css/styles.css?v=20261211-description-memory-v1">
 <link rel="stylesheet" href="css/debts.css?v=20261202-unified-theme-v1">
 </head>
 
@@ -1083,7 +1083,7 @@
 
                 <!-- DESCRIPCIÓN -->
 
-                <div class="form-group">
+                <div class="form-group expense-description-group">
 
                     <label for="expenseDescription">
                         Descripción
@@ -1093,7 +1093,19 @@
                         type="text"
                         id="expenseDescription"
                         placeholder="Ej. Compra de supermercado"
+                        autocomplete="off"
+                        aria-autocomplete="list"
+                        aria-controls="expenseDescriptionSuggestions"
+                        aria-expanded="false"
+                        aria-haspopup="listbox"
                         required>
+
+                    <div
+                        id="expenseDescriptionSuggestions"
+                        class="expense-description-suggestions"
+                        role="listbox"
+                        aria-label="Descripciones usadas anteriormente"
+                        hidden></div>
 
                 </div>
 
@@ -2788,7 +2800,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-<script src="js/app.js?v=20261211-monthly-budget-rollover-v3"></script>
+<script src="js/app.js?v=20261211-description-memory-v1"></script>
 <script src="js/statement-import.js"></script>
 <script src="js/debts.js?v=20261128-debt-schedule-cleanup-v1"></script>
 
