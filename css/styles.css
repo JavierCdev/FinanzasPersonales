@@ -7548,7 +7548,7 @@ select option:hover {
 
 
 /* Encabezado móvil: título y menú arriba; periodo y sesión en una sola fila. */
-.topbar-controls { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.topbar-controls { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; margin-left: auto; }
 @media (max-width: 600px) {
     .topbar { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; }
     .topbar-heading { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; column-gap: 10px; row-gap: 2px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0; }
