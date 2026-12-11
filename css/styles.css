@@ -1857,6 +1857,71 @@ body {
     grid-column: 1 / -1;
 }
 
+/* Historial de descripciones frecuentes del formulario de gastos */
+.expense-description-group {
+    position: relative;
+    z-index: 2;
+}
+
+.expense-description-group:focus-within {
+    z-index: 5;
+}
+
+.expense-description-suggestions {
+    position: absolute;
+    top: calc(100% - 1px);
+    left: 0;
+    z-index: 20;
+    display: grid;
+    width: 100%;
+    max-height: 260px;
+    overflow-y: auto;
+    padding: 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 0 0 12px 12px;
+    background: var(--surface-raised);
+    box-shadow: 0 14px 32px rgb(0 0 0 / 34%);
+}
+
+.expense-description-suggestions[hidden] {
+    display: none;
+}
+
+.expense-description-suggestion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 11px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.expense-description-suggestion:hover,
+.expense-description-suggestion[aria-selected="true"] {
+    background: var(--surface-hover);
+}
+
+.expense-description-suggestion-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.expense-description-suggestion-count {
+    flex: 0 0 auto;
+    color: var(--text-light);
+    font-size: 11px;
+}
+
+
 /* Etiquetas */
 .form-group label {
     font-size: 12px;
