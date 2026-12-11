@@ -345,6 +345,7 @@ menuButtons.forEach(button => {
         setMobileMenuOpen(false);
 
         const section = button.dataset.section;
+        document.body.classList.toggle("settings-page", section === "configuracion");
 
         menuButtons.forEach(item => {
             item.classList.remove("active");
