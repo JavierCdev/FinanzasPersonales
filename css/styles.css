@@ -7902,19 +7902,14 @@ select option:hover {
 /* Tablet: ordenar encabezado y acciones sin cambiar la cuadrícula de cuentas. */
 @media (min-width: 601px) and (max-width: 820px) {
     .topbar {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "heading logout"
-            "controls controls";
-        align-items: center;
-        column-gap: 12px;
-        row-gap: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
         margin-bottom: 20px;
     }
 
     .topbar-heading {
-        grid-area: heading;
         min-width: 0;
     }
 
@@ -7931,13 +7926,14 @@ select option:hover {
     }
 
     .topbar-controls {
-        grid-area: controls;
         display: grid;
         grid-template-columns: minmax(0, 1fr);
         align-items: stretch;
         gap: 8px;
+        flex: 0 0 100%;
         width: 100%;
         min-width: 0;
+        box-sizing: border-box;
     }
 
     .topbar-controls .period-selector {
