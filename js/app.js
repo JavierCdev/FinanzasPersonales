@@ -4054,17 +4054,24 @@ function markBudgetRolloverProcessed(userId, month) {
     }
 }
 
+function getBudgetSnapshotForMonth(month) {
+    const snapshotByCategory = new Map();
+    budgets
+        .filter(budget => budget.month === month && budget.categoryId)
+        .sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")))
+        .forEach(budget => snapshotByCategory.set(String(budget.categoryId), budget));
+    return [...snapshotByCategory.values()];
+}
+
+function getNextBudgetMonth(month) {
+    const [year, monthNumber] = month.split("-").map(Number);
+    const nextMonth = new Date(year, monthNumber, 1);
+    return `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, "0")}`;
+}
+
 async function carryForwardBudgetsToCurrentMonth(user) {
     const today = new Date();
     const currentMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}`;
-
-    if (hasProcessedBudgetRollover(user.id, currentMonth)) return;
-
-    // Si ya hay un presupuesto en el mes actual, se respeta como una configuración manual.
-    if (budgets.some(budget => budget.month === currentMonth)) {
-        markBudgetRolloverProcessed(user.id, currentMonth);
-        return;
-    }
 
     const priorMonths = budgets
         .map(budget => budget.month)
@@ -4073,45 +4080,63 @@ async function carryForwardBudgetsToCurrentMonth(user) {
     const sourceMonth = priorMonths[priorMonths.length - 1];
     if (!sourceMonth) return;
 
-    // Usa el último valor guardado si el historial tiene duplicados para una categoría.
-    const sourceByCategory = new Map();
-    budgets
-        .filter(budget => budget.month === sourceMonth && budget.categoryId)
-        .sort((a, b) => String(a.updatedAt || "").localeCompare(String(b.updatedAt || "")))
-        .forEach(budget => sourceByCategory.set(String(budget.categoryId), budget));
+    // Completa meses vacíos desde el presupuesto más reciente hasta el mes actual.
+    let sourceBudgets = getBudgetSnapshotForMonth(sourceMonth);
+    let monthToFill = getNextBudgetMonth(sourceMonth);
 
-    const now = new Date().toISOString();
-    const rows = [...sourceByCategory.values()].map(budget => ({
-        id: `budget-auto-${user.id}-${currentMonth}-${budget.categoryId}`,
-        user_id: user.id,
-        month: `${currentMonth}-01`,
-        category_id: budget.categoryId,
-        category_name: budget.categoryName,
-        amount: Number(budget.amount),
-        created_at: now,
-        updated_at: now
-    }));
+    while (monthToFill <= currentMonth) {
+        const existingSnapshot = getBudgetSnapshotForMonth(monthToFill);
+        if (existingSnapshot.length) {
+            sourceBudgets = existingSnapshot;
+            markBudgetRolloverProcessed(user.id, monthToFill);
+            monthToFill = getNextBudgetMonth(monthToFill);
+            continue;
+        }
 
-    if (!rows.length) return;
+        // Una eliminación completa de un mes evita que el presupuesto reaparezca.
+        if (hasProcessedBudgetRollover(user.id, monthToFill)) {
+            sourceBudgets = [];
+            monthToFill = getNextBudgetMonth(monthToFill);
+            continue;
+        }
 
-    const { data, error } = await supabaseClient
-        .from("presupuestos")
-        .upsert(rows)
-        .select(`id, month, category_id, category_name, amount, created_at, updated_at`);
+        if (!sourceBudgets.length) {
+            monthToFill = getNextBudgetMonth(monthToFill);
+            continue;
+        }
 
-    if (error) throw error;
+        const now = new Date().toISOString();
+        const rows = sourceBudgets.map(budget => ({
+            id: `budget-auto-${user.id}-${monthToFill}-${budget.categoryId}`,
+            user_id: user.id,
+            month: `${monthToFill}-01`,
+            category_id: budget.categoryId,
+            category_name: budget.categoryName,
+            amount: Number(budget.amount),
+            created_at: now,
+            updated_at: now
+        }));
 
-    budgets.push(...(data || []).map(budget => ({
-        id: budget.id,
-        month: String(budget.month).substring(0, 7),
-        categoryId: budget.category_id,
-        categoryName: budget.category_name,
-        amount: Number(budget.amount),
-        createdAt: budget.created_at,
-        updatedAt: budget.updated_at
-    })));
+        const { data, error } = await supabaseClient
+            .from("presupuestos")
+            .upsert(rows)
+            .select(`id, month, category_id, category_name, amount, created_at, updated_at`);
 
-    markBudgetRolloverProcessed(user.id, currentMonth);
+        if (error) throw error;
+
+        sourceBudgets = (data || []).map(budget => ({
+            id: budget.id,
+            month: String(budget.month).substring(0, 7),
+            categoryId: budget.category_id,
+            categoryName: budget.category_name,
+            amount: Number(budget.amount),
+            createdAt: budget.created_at,
+            updatedAt: budget.updated_at
+        }));
+        budgets.push(...sourceBudgets);
+        markBudgetRolloverProcessed(user.id, monthToFill);
+        monthToFill = getNextBudgetMonth(monthToFill);
+    }
 }
 
 
