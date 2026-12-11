@@ -7549,6 +7549,10 @@ select option:hover {
 
 /* Encabezado móvil: título y menú arriba; periodo y sesión en una sola fila. */
 .topbar-controls { display: flex; flex: 0 0 auto; align-items: center; justify-content: flex-end; gap: 12px; width: max-content; max-width: 100%; min-width: 0; align-self: flex-end; margin-left: auto; }
+ /* En Configuración el periodo mensual no aplica; se mantiene accesible el cierre de sesión. */
+body.settings-page .topbar-controls > .year-selector.period-selector { display: flex; align-items: center; justify-content: flex-end; gap: 0; width: max-content; max-width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none; }
+body.settings-page .topbar-controls .period-field,
+body.settings-page .topbar-controls .period-divider { display: none; }
 @media (max-width: 600px) {
     .topbar { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 12px; }
     .topbar-heading { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); grid-template-rows: auto auto auto; align-items: center; column-gap: 10px; row-gap: 2px; width: 100%; min-width: 0; box-sizing: border-box; padding: 0; }
