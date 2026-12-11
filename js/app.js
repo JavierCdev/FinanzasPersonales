@@ -5577,6 +5577,169 @@ const expenseDescription =
         "expenseDescription"
     );
 
+const expenseDescriptionSuggestions = document.getElementById(
+    "expenseDescriptionSuggestions"
+);
+
+let activeExpenseDescriptionSuggestion = -1;
+
+// Normaliza mayúsculas, tildes y espacios para agrupar variantes del mismo comercio.
+function normalizeExpenseDescription(value) {
+    return String(value || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("es")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// Las sugerencias salen del historial real de gastos, sin guardar una lista paralela.
+function getFrequentExpenseDescriptions(search = "") {
+    const query = normalizeExpenseDescription(search);
+    const descriptions = new Map();
+
+    expenses.filter(isCountedExpense).forEach(expense => {
+        const description = String(expense.description || "").trim();
+        const normalized = normalizeExpenseDescription(description);
+
+        if (!description || !normalized) return;
+
+        const usedAt = Date.parse(
+            expense.createdAt || expense.updatedAt || expense.date || ""
+        ) || 0;
+        const saved = descriptions.get(normalized);
+
+        if (!saved) {
+            descriptions.set(normalized, {
+                description,
+                count: 1,
+                lastUsed: usedAt
+            });
+            return;
+        }
+
+        saved.count += 1;
+        if (usedAt >= saved.lastUsed) {
+            saved.description = description;
+            saved.lastUsed = usedAt;
+        }
+    });
+
+    return Array.from(descriptions.values())
+        .filter(item => {
+            const normalized = normalizeExpenseDescription(item.description);
+            return !query || (normalized !== query && normalized.includes(query));
+        })
+        .sort((first, second) =>
+            second.count - first.count || second.lastUsed - first.lastUsed
+        )
+        .slice(0, 6);
+}
+
+function closeExpenseDescriptionSuggestions() {
+    if (!expenseDescriptionSuggestions || !expenseDescription) return;
+    expenseDescriptionSuggestions.hidden = true;
+    expenseDescription.setAttribute("aria-expanded", "false");
+    expenseDescription.removeAttribute("aria-activedescendant");
+    activeExpenseDescriptionSuggestion = -1;
+}
+
+function renderExpenseDescriptionSuggestions() {
+    if (!expenseDescription || !expenseDescriptionSuggestions) return;
+
+    const suggestions = getFrequentExpenseDescriptions(expenseDescription.value);
+    expenseDescriptionSuggestions.replaceChildren();
+    activeExpenseDescriptionSuggestion = -1;
+
+    suggestions.forEach((suggestion, index) => {
+        const option = document.createElement("button");
+        option.type = "button";
+        option.id = `expenseDescriptionSuggestion-${index}`;
+        option.className = "expense-description-suggestion";
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        option.dataset.expenseDescription = suggestion.description;
+        option.title = suggestion.description;
+
+        const label = document.createElement("span");
+        label.className = "expense-description-suggestion-label";
+        label.textContent = suggestion.description;
+
+        const usage = document.createElement("small");
+        usage.className = "expense-description-suggestion-count";
+        usage.textContent = `${suggestion.count} ${suggestion.count === 1 ? "vez" : "veces"}`;
+
+        option.append(label, usage);
+        expenseDescriptionSuggestions.append(option);
+    });
+
+    const hasSuggestions = suggestions.length > 0;
+    expenseDescriptionSuggestions.hidden = !hasSuggestions;
+    expenseDescription.setAttribute("aria-expanded", String(hasSuggestions));
+    expenseDescription.removeAttribute("aria-activedescendant");
+}
+
+function selectExpenseDescriptionSuggestion(option) {
+    if (!expenseDescription || !option) return;
+    expenseDescription.value = option.dataset.expenseDescription || "";
+    closeExpenseDescriptionSuggestions();
+    expenseDescription.focus();
+    expenseDescription.dispatchEvent(new Event("change", { bubbles: true }));
+}
+
+if (expenseDescription && expenseDescriptionSuggestions) {
+    expenseDescription.addEventListener("focus", renderExpenseDescriptionSuggestions);
+    expenseDescription.addEventListener("input", renderExpenseDescriptionSuggestions);
+    expenseDescription.addEventListener("keydown", event => {
+        const options = Array.from(
+            expenseDescriptionSuggestions.querySelectorAll("[role=option]")
+        );
+
+        if (event.key === "Escape") {
+            closeExpenseDescriptionSuggestions();
+            return;
+        }
+
+        if (!options.length || expenseDescriptionSuggestions.hidden) return;
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            const direction = event.key === "ArrowDown" ? 1 : -1;
+            activeExpenseDescriptionSuggestion =
+                activeExpenseDescriptionSuggestion < 0
+                    ? (direction > 0 ? 0 : options.length - 1)
+                    : (activeExpenseDescriptionSuggestion + direction + options.length) % options.length;
+            options.forEach((option, index) => {
+                const isActive = index === activeExpenseDescriptionSuggestion;
+                option.setAttribute("aria-selected", String(isActive));
+                if (isActive) {
+                    expenseDescription.setAttribute("aria-activedescendant", option.id);
+                    option.scrollIntoView({ block: "nearest" });
+                }
+            });
+            return;
+        }
+
+        if (event.key === "Enter" && activeExpenseDescriptionSuggestion >= 0) {
+            event.preventDefault();
+            selectExpenseDescriptionSuggestion(options[activeExpenseDescriptionSuggestion]);
+        }
+    });
+
+    expenseDescriptionSuggestions.addEventListener("pointerdown", event => {
+        if (event.target.closest("[role=option]")) event.preventDefault();
+    });
+    expenseDescriptionSuggestions.addEventListener("click", event => {
+        const option = event.target.closest("[role=option]");
+        if (option) selectExpenseDescriptionSuggestion(option);
+    });
+    document.addEventListener("pointerdown", event => {
+        if (!event.target.closest(".expense-description-group")) {
+            closeExpenseDescriptionSuggestions();
+        }
+    });
+}
+
 const expenseCategory =
     document.getElementById(
         "expenseCategory"
