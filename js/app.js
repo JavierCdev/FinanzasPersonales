@@ -5605,7 +5605,7 @@ function getFrequentExpenseDescriptions(search = "") {
         if (!description || !normalized) return;
 
         const usedAt = Date.parse(
-            expense.createdAt || expense.updatedAt || expense.date || ""
+            expense.updatedAt || expense.createdAt || expense.date || ""
         ) || 0;
         const saved = descriptions.get(normalized);
 
